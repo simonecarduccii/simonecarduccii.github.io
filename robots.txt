@@ -1,4 +1,6 @@
 User-agent: *
 Disallow: /opencalls/admin/
+Disallow: /archivio/
 
+Sitemap: https://bohememag.it/sitemap.xml
 Sitemap: https://bohememag.it/opencalls/sitemap.xml
