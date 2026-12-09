@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Bohème Magazine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="no-preview-mobile">
+<form id="login" class="login">
+  <h1>Bohème Magazine <span>admin</span></h1>
+  <label for="token">Token GitHub</label>
+  <input id="token" type="password" autocomplete="current-password" placeholder="github_pat_…" required>
+  <button class="primary" type="submit">Entra</button>
+  <p id="login-msg" class="error" aria-live="polite"></p>
+  <p class="muted">Il token resta solo in questo browser. Serve accesso di scrittura (Contents: Read and write) su <code>simonecarduccii/simonecarduccii.github.io</code>.</p>
+</form>
+
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="../" target="_blank" rel="noopener">Bohème Magazine <span>admin</span></a>
+    <nav id="nav" aria-label="Sezioni Bohème"></nav>
+    <div class="side-foot">
+      <button id="toggle-preview" type="button">Anteprima sì/no</button>
+      <button id="logout" type="button">Esci</button>
+    </div>
+  </aside>
+  <main id="main" class="main"></main>
+  <aside id="preview" class="preview">
+    <div class="preview-bar">
+      <span>Anteprima del sito</span>
+      <a href="../" target="_blank" rel="noopener">apri ↗</a>
+    </div>
+    <iframe title="Anteprima della pagina" src="about:blank"></iframe>
+  </aside>
+</div>
+<script src="struttura.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
