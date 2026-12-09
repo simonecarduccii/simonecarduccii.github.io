@@ -1,5 +1,5 @@
 User-agent: *
 Disallow: /opencalls/admin/
+Disallow: /admin/
 
 Sitemap: https://bohememag.it/opencalls/sitemap.xml
-Disallow: /admin/
