@@ -179,3 +179,13 @@ test("STRUTTURA defines Bohème sections pointing to real repo paths", () => {
   assert.ok(allPaths.includes("archivio/home-2026-12-04/index.html"));
   assert.ok(allPaths.includes("archivio/home-2026-12-04/LEGGIMI.md"));
 });
+
+test("access code validation hashes only runtime test data", async () => {
+  const { sha256Hex, matchesAccessCode } = require("./admin.js");
+  const { webcrypto } = require("node:crypto");
+  const runtimeCode = `test-${Date.now()}-${Math.random()}`;
+  const runtimeHash = await sha256Hex(runtimeCode, webcrypto);
+  assert.equal(await matchesAccessCode(runtimeCode, runtimeHash, webcrypto), true);
+  assert.equal(await matchesAccessCode(runtimeCode + "x", runtimeHash, webcrypto), false);
+  assert.equal(await matchesAccessCode(runtimeCode, "", webcrypto), false);
+});

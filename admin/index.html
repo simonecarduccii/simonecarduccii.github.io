@@ -19,6 +19,13 @@
   <p id="login-msg" class="error" aria-live="polite"></p>
   <p class="muted">Il token resta solo in questo browser. Serve accesso di scrittura (Contents: Read and write) su <code>simonecarduccii/simonecarduccii.github.io</code>.</p>
 </form>
+<form id="access-lock" class="login" hidden>
+  <h1>Bohème Magazine <span>admin</span></h1>
+  <label for="access-code">Codice di accesso</label>
+  <input id="access-code" type="password" autocomplete="current-password" required>
+  <button class="primary" type="submit">Sblocca</button>
+  <p id="access-msg" class="error" aria-live="polite"></p>
+</form>
 
 <div class="app">
   <aside class="side">
@@ -26,6 +33,7 @@
     <nav id="nav" aria-label="Sezioni Bohème"></nav>
     <div class="side-foot">
       <button id="toggle-preview" type="button">Anteprima sì/no</button>
+      <button id="refresh-layout" type="button">Aggiorna layout</button>
       <button id="logout" type="button">Esci</button>
     </div>
   </aside>
@@ -39,6 +47,7 @@
   </aside>
 </div>
 <script src="struttura.js"></script>
+<script src="config.local.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

@@ -240,3 +240,9 @@ details.raw-box .field { margin: 12px 0 4px; }
   #nav { max-height: 40vh; }
   .preview { display: none; }
 }
+
+:root { color-scheme: light dark; --paper: #fbfbfb; --ink: #151515; --ink-2: #585858; --rule: #e4e4e4; --ph: #efefef; --warn: #fff3b0; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #171717; --ink: #eeeeee; --ink-2: #b7b7b7; --rule: #3a3a3a; --ph: #292929; --warn: #544a20; --ok: #82cf91; --err: #ff887f; }
+}
+[hidden] { display: none !important; }
