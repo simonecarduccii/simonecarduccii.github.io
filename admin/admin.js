@@ -8,6 +8,18 @@
   const API = "https://api.github.com";
   const SITE = "../";
   const KEY = "boheme-domain-admin-token";
+  const DRAFT_KEY = "boheme-admin-local-draft";
+
+  async function sha256Hex(value, cryptoImpl = globalThis.crypto) {
+    const bytes = new TextEncoder().encode(String(value));
+    const digest = await cryptoImpl.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function matchesAccessCode(code, expectedHash, cryptoImpl) {
+    if (!expectedHash || !/^[a-f0-9]{64}$/i.test(expectedHash)) return Promise.resolve(false);
+    return sha256Hex(code, cryptoImpl).then((hash) => hash.toLowerCase() === expectedHash.toLowerCase());
+  }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -217,6 +229,20 @@
     };
 
     let token = null;
+    const lock = $("#access-lock");
+    const lockForm = lock;
+    const config = root.ADMIN_CONFIG || {};
+    const hasAccessCode = /^[a-f0-9]{64}$/i.test(String(config.accessCodeHash || ""));
+    lockForm.hidden = !hasAccessCode;
+    $("#login").hidden = hasAccessCode;
+    $("#config-warning").hidden = hasAccessCode;
+    document.body.classList.remove("ready");
+    lockForm.onsubmit = async (e) => {
+      e.preventDefault();
+      if (await matchesAccessCode($("#access-code").value, config.accessCodeHash)) {
+        lockForm.hidden = true; $("#login").hidden = false; $("#access-code").value = "";
+      } else $("#access-msg").textContent = "Codice non valido o configurazione assente.";
+    };
     let current = null;
     let draft = null; // { node, files: [{ spec, sha, exists, original, currentText }], dirty }
     const client = createClient({ getToken: () => token });
@@ -254,6 +280,7 @@
       const btn = $("#save");
       if (!btn || !draft) return;
       draft.dirty = draft.files.some((f) => f.currentText !== f.original);
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(Object.fromEntries(draft.files.map((f) => [f.spec.path, f.currentText])))); } catch (_) { /* storage unavailable */ }
       btn.disabled = !draft.dirty;
     }
 
@@ -295,10 +322,13 @@
       }
 
       if (current !== node) return;
+      const saved = (() => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}"); } catch (_) { return {}; } })();
+      for (const f of loaded) if (typeof saved[f.spec.path] === "string") f.currentText = saved[f.spec.path];
       draft = { node, files: loaded, dirty: false };
 
       const panels = loaded.map((fileState) => renderFilePanel(fileState));
       const saveBtn = h("button", { id: "save", type: "button", class: "primary", disabled: true, onclick: save }, "Salva su GitHub");
+      const exportBtn = h("button", { type: "button", onclick: exportDraft }, "Esporta bozza JSON");
       const saveState = h("span", { id: "save-state", class: "muted", "aria-live": "polite" });
       const savebar = h("div", { class: "savebar" }, saveState, saveBtn);
 
@@ -310,7 +340,7 @@
           node.note ? h("p", { class: "note" }, node.note) : null
         ),
         ...panels,
-        savebar
+        savebar, exportBtn
       );
     }
 
@@ -383,6 +413,12 @@
       }
 
       return panel;
+    }
+
+    function exportDraft() {
+      if (!draft) return;
+      const blob = new Blob([JSON.stringify(Object.fromEntries(draft.files.map((f) => [f.spec.path, f.currentText])), null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "boheme-bozza.json"; a.click(); URL.revokeObjectURL(a.href);
     }
 
     async function save() {
@@ -459,6 +495,9 @@
       try { localStorage.removeItem(KEY); } catch (_) { /* ignore */ }
       location.reload();
     });
+    $("#refresh-layout").addEventListener("click", async () => {
+      try { const res = await fetch("struttura.js?t=" + Date.now(), { cache: "no-store" }); if (!res.ok) throw new Error("reload"); const src = await res.text(); const parsed = src.match(/const STRUTTURA = ([\s\S]*?);\s*root\.STRUTTURA/); if (!parsed) throw new Error("parse"); root.STRUTTURA = Function("return (" + parsed[1] + ")")(); renderNav(); if (current) { const next = root.STRUTTURA.find((n) => n.id === current.id); if (next) openSection(next); } } catch (_) { window.location.reload(); }
+    });
     $("#toggle-preview").addEventListener("click", () => document.body.classList.toggle("no-preview"));
     window.addEventListener("beforeunload", (e) => {
       if (draft && draft.dirty) {
@@ -491,6 +530,8 @@
       createClient,
       parseHtmlFields,
       applyHtmlFields,
+      sha256Hex,
+      matchesAccessCode,
     };
   }
 })(typeof window !== "undefined" ? window : globalThis);
