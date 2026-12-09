@@ -231,12 +231,14 @@
     let token = null;
     const lock = $("#access-lock");
     const lockForm = lock;
-    lockForm.hidden = false;
-    $("#login").hidden = true;
+    const config = root.ADMIN_CONFIG || {};
+    const hasAccessCode = /^[a-f0-9]{64}$/i.test(String(config.accessCodeHash || ""));
+    lockForm.hidden = !hasAccessCode;
+    $("#login").hidden = hasAccessCode;
+    $("#config-warning").hidden = hasAccessCode;
     document.body.classList.remove("ready");
     lockForm.onsubmit = async (e) => {
       e.preventDefault();
-      const config = root.ADMIN_CONFIG || {};
       if (await matchesAccessCode($("#access-code").value, config.accessCodeHash)) {
         lockForm.hidden = true; $("#login").hidden = false; $("#access-code").value = "";
       } else $("#access-msg").textContent = "Codice non valido o configurazione assente.";
